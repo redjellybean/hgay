@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🇩🇪 How German Are You? Quiz</title>
+
+  <!-- jsPDF + html2canvas for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card-bg: #ffffff;
+      --text: #222222;
+      --muted: #555555;
+      --button-bg: #000000;
+      --button-text: #ffffff;
+      --progress-bg: #dddddd;
+      --progress-fill: #000000;
+    }
+
+    body.dark {
+      --bg: #121212;
+      --card-bg: #1e1e1e;
+      --text: #f5f5f5;
+      --muted: #aaaaaa;
+      --button-bg: #f5f5f5;
+      --button-text: #000000;
+      --progress-bg: #333333;
+      --progress-fill: #f5f5f5;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    h1, h2 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    h1 { text-align: center; }
+
+    .section {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .question { margin: 0.35rem 0; }
+    label { cursor: pointer; }
+
+    .meta {
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .top-bar {
+      max-width: 900px;
+      margin: 0.5rem auto 1rem auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .top-bar-right {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .controls {
+      text-align: center;
+      margin: 1.5rem 0;
+    }
+
+    button {
+      padding: 0.6rem 1.3rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--button-bg);
+      color: var(--button-text);
+      transition: opacity 0.2s ease, transform 0.05s ease;
+    }
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    .button-secondary {
+      background: transparent;
+      color: var(--button-bg);
+      border: 1px solid var(--button-bg);
+    }
+
+    #result {
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      display: none;
+    }
+
+    #emojiRating { font-size: 2rem; margin-bottom: 0.4rem; }
+    .progress-wrapper {
+      max-width: 900px;
+      margin: 0.5rem auto 1.2rem auto;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--progress-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--progress-fill);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .layout-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout-wrapper">
+    <h1 id="mainHeading">🇩🇪 How German Are You? Quiz</h1>
+
+    <div class="top-bar">
+      <p class="meta">🐊 Check everything that applies.</p>
+      <div class="top-bar-right">
+        <button id="langToggle" class="top-toggle" onclick="toggleLanguage()">DE 🇩🇪</button>
+        <button id="darkToggle" class="top-toggle" onclick="toggleDarkMode()">🌙 Dark mode</button>
+      </div>
+    </div>
+
+    <div class="progress-wrapper">
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      <p style="font-size:0.9rem;color:var(--muted);margin-top:0.3rem;">
+        <span id="progressLabel">Progress:</span>
+        <span id="progressText">0 / 0 checked</span>
+      </p>
+    </div>
+
+    <!-- A. Language & Communication -->
+    <div class="section">
+      <h2>A. Language & Communication</h2>
+
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 1. You have said “Ach so!” unironically.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 2. You have used “Genau” three times in one sentence.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 3. You feel slightly nervous when someone walks on a red light.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 4. You instinctively stand on the right side of escalators.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 5. You have corrected someone’s German word order (even in your head).</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 6. You think small talk with strangers in public transport is suspicious.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 7. You have used “Jein” as a serious answer.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 8. You have complained about how hard German is in German.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 9. You feel physically uncomfortable when people do not separate trash correctly.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 10. You have explained that Bavaria is not really representative of all Germany.</label></div>
+    </div>
+
+    <!-- B. Food & Drink -->
+    <div class="section">
+      <h2>B. Food & Drink</h2>
+
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 11. You have strong opinions about which region makes the best bread.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 12. You think one slice of bread can be a full meal.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 13. You know what Feierabendbier is and you respect it.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 14. You have argued about whether Kölsch is real beer.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 15. You know at least 5 different types of sausage by name.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 16. You have a preferred potato salad type and it is non negotiable.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 17. You have had cake in the afternoon and called it Kaffee und Kuchen.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 18. You have a favorite bakery and you are loyal like it is family.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 19. You have eaten something with sauerkraut and genuinely enjoyed it.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 20. You have opinions about which supermarket chain is superior.</label></div>
+    </div>
+
+    <!-- C. Order, Rules & Bureaucracy -->
+    <div class="section">
+      <h2>C. Order, Rules & Bureaucracy</h2>
+
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 21. You have queued at a bus stop in an orderly, silent line.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 22. You wait for the green light even at 3 a.m. with no cars in sight.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 23. You have complained about bureaucracy while also insisting it is important.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 24. You have a folder system for important documents.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 25. You own a printer mainly for filling out forms.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 26. You have had to make an appointment just to ask a question at an office.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 27. You feel proud when you fill out a form perfectly on the first try.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 28. You have said “Das sind die Regeln” as if it ends all discussion.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 29. You get irrational satisfaction from perfectly sorted recycling bins.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 30. You have used a stamp or official looking document and felt powerful.</label></div>
+    </div>
+
+    <!-- D. Living & Everyday Life -->
+    <div class="section">
+      <h2>D. Living & Everyday Life</h2>
+
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 31. You have separated trash into at least 3 categories.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 32. You know the difference between Mietvertrag and Meldebescheinigung.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 33. You have argued about Nebenkosten.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 34. You have had to book a Sperrmüll pickup or similar.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 35. You have scheduled your shopping around Sunday store closures.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 36. You own more than one reusable shopping bag and feel guilty without it.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 37. You have been annoyed by quiet hours but you respect them.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 38. You know the pain of trying to get a craftsman appointment.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 39. You have had a serious discussion about window ventilation.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 40. You have indoor slippers for yourself or guests.</label></div>
+    </div>
+
+    <!-- E. Travel & Transport -->
+    <div class="section">
+      <h2>E. Travel & Transport</h2>
+
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 41. You have complained about Deutsche Bahn delays repeatedly.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 42. You check the DB app routinely to confirm your connection.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 43. You know the difference between ICE, IC and RE.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 44. You have stood on a platform and instinctively formed a neat group where the doors will be.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 45. You have been annoyed at someone who did not validate their ticket.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 46. You have had a strong opinion about a 49€ or 9€ ticket at some point.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 47. You have done a city trip that was museums plus walking tour plus bakery.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 48. You can identify other Germans abroad and you are usually right.</label></div>
+    </div>
+
+    <!-- F. Culture, Humor & Holidays -->
+    <div class="section">
+      <h2>F. Culture, Humor & Holidays</h2>
+
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 49. You have watched Tatort or at least pretended to know what it is.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 50. You have a favorite Christmas market.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 51. You know that Silvester is New Year’s Eve and not the movie character.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 52. You have sung along or mumbled along to a Schlager song at some point.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 53. You have had a serious conversation about which states have the best public holidays.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 54. You have celebrated Karneval or Fasching or at least complained about it.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 55. You find jokes about taxes, rules or bureaucracy genuinely funny.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 56. You have used the word Feierabend and felt it in your soul.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 57. You know the difference between duzen and siezen and stress over which to use.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 58. You have felt secondhand shame from a TV show or performance.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 59. You own at least one Übergangsjacke and you know exactly when it is Übergangsjacke weather.</label></div>
+    </div>
+
+    <!-- G. Deeply Stereotypical Bonus Round -->
+    <div class="section">
+      <h2>G. Deeply Stereotypical Bonus Round</h2>
+
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 60. You have clapped when a plane landed.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 61. You have reserved a spot with a towel at a beach, pool or similar or know someone who has done it.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 62. You genuinely enjoy boiled potatoes.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 63. You think salt and pepper are sufficient seasoning.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 64. You know that toast is not real bread.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 65. You have seriously considered reporting someone to the Ordnungsamt.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 66. You have actually reported someone to the Ordnungsamt.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 67. You have used ELSTER for taxes and you do not mean the bird.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 68. You have put a single sheet of paper into a clear plastic sleeve.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 69. You have visited Mallorca at least once.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 70. You genuinely like paying with cash.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 71. You are strict about observing quiet hours.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 72. You have been overtaken at 200 kmh on the Autobahn and felt humbled.</label></div>
+      <div class="question"><label><input type="checkbox" class="question-checkbox"> 73. You have strong opinions about still, medium and sparkling water.</label></div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <button id="calcBtn" onclick="calculateResult()">Calculate Result</button>
+      <button id="shareBtn" class="button-secondary" onclick="shareResultOnly()">Share Result Only</button>
+      <button id="pdfBtn" class="button-secondary" onclick="exportPDF()">Export PDF</button>
+    </div>
+
+    <!-- RESULT BOX -->
+    <div id="result">
+      <div id="emojiRating"></div>
+      <div class="score" id="scoreText"></div>
+      <p><strong id="categoryTitle"></strong></p>
+      <p id="categoryDesc"></p>
+    </div>
+  </div>
+
+
+<script>
+  const checkboxes = document.querySelectorAll('.question-checkbox');
+  const totalQuestions = checkboxes.length;
+
+  let currentLang = 'en';
+  const labelTextNodes = [];
+  const questionTextsEN = [];
+
+  document.addEventListener("DOMContentLoaded", () => {
+  const qLabels = document.querySelectorAll(".question label");
+  qLabels.forEach(label => {
+      questionTextsEN.push(label.childNodes[1].textContent.trim());
+  });
+  });
+
+
+  const questionTextsDE = [
+    '1. Du hast „Ach so!“ unironisch gesagt.',
+    '2. Du hast „Genau“ dreimal in einem Satz verwendet.',
+    '3. Du wirst leicht nervös, wenn jemand bei Rot über die Ampel geht.',
+    '4. Du stellst dich auf Rolltreppen automatisch rechts hin.',
+    '5. Du hast schon einmal die deutsche Wortstellung korrigiert (wenigstens im Kopf).',
+    '6. Smalltalk mit Fremden in Bus & Bahn findest du verdächtig.',
+    '7. Du hast „Jein“ als ernsthafte Antwort benutzt.',
+    '8. Du hast darüber gemeckert, wie schwer Deutsch ist (auf Deutsch).',
+    '9. Du fühlst dich körperlich unwohl, wenn andere den Müll nicht richtig trennen.',
+    '10. Du hast erklärt, dass Bayern nicht wirklich repräsentativ für ganz Deutschland ist.',
+
+    '11. Du hast starke Meinungen dazu, aus welcher Region das beste Brot kommt.',
+    '12. Du findest, eine Scheibe Brot kann eine vollständige Mahlzeit sein.',
+    '13. Du weißt, was ein Feierabendbier ist und respektierst es.',
+    '14. Du hast schon darüber gestritten, ob Kölsch „richtiges“ Bier ist.',
+    '15. Du kennst mindestens fünf Wurstsorten mit Namen.',
+    '16. Du hast einen klaren Favoriten bei Kartoffelsalat und der ist nicht verhandelbar.',
+    '17. Du hattest nachmittags Kuchen und hast es „Kaffee und Kuchen“ genannt.',
+    '18. Du hast eine Stamm-Bäckerei und bist ihr treu wie der Familie.',
+    '19. Du hast etwas mit Sauerkraut gegessen und es wirklich genossen.',
+    '20. Du hast eine Meinung dazu, welche Supermarktkette die beste ist.',
+
+    '21. Du hast an einer Bushaltestelle brav in einer stillen Reihe gewartet.',
+    '22. Du wartest auch um 3 Uhr morgens bei leerer Straße auf Grün.',
+    '23. Du hast über Bürokratie geschimpft und gleichzeitig betont, wie wichtig sie ist.',
+    '24. Du hast ein Ordnersystem für wichtige Dokumente.',
+    '25. Du besitzt einen Drucker hauptsächlich zum Ausfüllen von Formularen.',
+    '26. Du brauchtest schon einmal einen Termin, nur um eine Frage im Amt zu stellen.',
+    '27. Du bist stolz, wenn du ein Formular beim ersten Versuch fehlerfrei ausfüllst.',
+    '28. Du hast „Das sind die Regeln“ gesagt, als sei damit alles geklärt.',
+    '29. Perfekt sortierte Mülltonnen geben dir eine irrationale Zufriedenheit.',
+    '30. Du hast einen Stempel oder ein offizielles Dokument benutzt und dich mächtig gefühlt.',
+
+    '31. Du trennst deinen Müll in mindestens drei Kategorien.',
+    '32. Du kennst den Unterschied zwischen Mietvertrag und Meldebescheinigung.',
+    '33. Du hast dich schon über Nebenkosten gestritten.',
+    '34. Du hast schon einmal eine Sperrmüll-Abholung o. Ä. organisiert.',
+    '35. Du planst deine Einkäufe um die Sonntagsruhe herum.',
+    '36. Du besitzt mehr als eine wiederverwendbare Einkaufstasche und hast Schuldgefühle ohne sie.',
+    '37. Ruhezeiten nerven dich zwar, aber du hältst dich trotzdem daran.',
+    '38. Du kennst den Schmerz, einen Handwerkertermin zu bekommen.',
+    '39. Du hast schon ernsthaft über das richtige Lüften der Wohnung diskutiert.',
+    '40. Du hast Hausschuhe für dich oder Gäste.',
+
+    '41. Du hast dich wiederholt über Verspätungen der Deutschen Bahn beschwert.',
+    '42. Du checkst routinemäßig die DB-App, um deine Verbindung zu bestätigen.',
+    '43. Du kennst den Unterschied zwischen ICE, IC und RE.',
+    '44. Du hast dich am Bahnsteig instinktiv genau dort aufgestellt, wo die Türen sein werden.',
+    '45. Du warst genervt von jemandem, der sein Ticket nicht entwertet hat.',
+    '46. Du hattest schon eine starke Meinung zum 49-€- oder 9-€-Ticket.',
+    '47. Du hast eine Städtetour gemacht, die aus Museen, Stadtführung und Bäckerei bestand.',
+    '48. Du erkennst andere Deutsche im Ausland und liegst meistens richtig.',
+
+    '49. Du hast Tatort geschaut oder zumindest so getan, als würdest du es kennen.',
+    '50. Du hast einen Lieblingsweihnachtsmarkt.',
+    '51. Du weißt, dass „Silvester“ der 31. Dezember und nicht der Filmcharakter ist.',
+    '52. Du hast bei einem Schlagerlied mitgesungen oder zumindest mitgemurmelt.',
+    '53. Du hast ernsthaft darüber diskutiert, welches Bundesland die besten Feiertage hat.',
+    '54. Du hast Karneval oder Fasching gefeiert oder dich zumindest darüber beschwert.',
+    '55. Du findest Witze über Steuern, Regeln oder Bürokratie wirklich lustig.',
+    '56. Du hast „Feierabend“ gesagt und es bis in die Seele gespürt.',
+    '57. Du kennst den Unterschied zwischen duzen und siezen und bekommst Stress, welche Form du benutzen sollst.',
+    '58. Du hast schon Fremdscham bei einer TV-Show oder einem Auftritt empfunden.',
+    '59. Du besitzt mindestens eine Übergangsjacke und weißt genau, wann Übergangsjackenwetter ist.',
+
+    '60. Du hast beim Landen eines Flugzeugs geklatscht.',
+    '61. Du hast mit einem Handtuch irgendwo einen Platz reserviert oder kennst jemanden, der das getan hat.',
+    '62. Du magst gekochte Kartoffeln wirklich gern.',
+    '63. Du findest, dass Salz und Pfeffer als Würzung ausreichen.',
+    '64. Du weißt, dass Toast kein echtes Brot ist.',
+    '65. Du hast ernsthaft darüber nachgedacht, jemanden beim Ordnungsamt zu melden.',
+    '66. Du hast tatsächlich jemanden beim Ordnungsamt gemeldet.',
+    '67. Du hast ELSTER für die Steuer benutzt (und meinst nicht den Vogel).',
+    '68. Du hast ein einzelnes Blatt Papier in eine Klarsichtfolie gesteckt.',
+    '69. Du warst mindestens einmal auf Mallorca.',
+    '70. Du zahlst wirklich gern mit Bargeld.',
+    '71. Du achtest streng auf Ruhezeiten.',
+    '72. Du wurdest auf der Autobahn mit 200 km/h überholt und warst beeindruckt.',
+    '73. Du hast eine starke Meinung zu still, medium und sprudelndem Wasser.'
+  ];
+
+  const sectionTitlesEN = [
+    'A. Language & Communication',
+    'B. Food & Drink',
+    'C. Order, Rules & Bureaucracy',
+    'D. Living & Everyday Life',
+    'E. Travel & Transport',
+    'F. Culture, Humor & Holidays',
+    'G. Deeply Stereotypical Bonus Round'
+  ];
+
+  const sectionTitlesDE = [
+    'A. Sprache & Kommunikation',
+    'B. Essen & Trinken',
+    'C. Ordnung, Regeln & Bürokratie',
+    'D. Wohnen & Alltag',
+    'E. Reisen & Verkehr',
+    'F. Kultur, Humor & Feiertage',
+    'G. Tief-klischeehafte Bonusrunde'
+  ];
+
+  const uiText = {
+    en: {
+      pageTitle: '🇩🇪 How German Are You? Quiz',
+      mainHeading: '🇩🇪 How German Are You? Quiz',
+      meta: '🐊 Check everything that applies.',
+      buttons: {
+        calc: 'Calculate Result',
+        share: 'Share Result Only',
+        pdf: 'Export PDF'
+      },
+      progressLabel: 'Progress:',
+      progressCheckedWord: 'checked',
+      resultScorePrefix: 'Your score',
+      shareLastLine: 'Try the “How German Are You?” Quiz 🇩🇪',
+      pdfTitle: 'How German Are You? – Result',
+      pdfCheckedTitle: 'Checked Questions',
+      pdfNone: 'No questions were checked.',
+      darkModeOn: '🌙 Dark mode',
+      darkModeOff: '☀️ Light mode'
+    },
+    de: {
+      pageTitle: '🇩🇪 Wie deutsch bist du? Quiz',
+      mainHeading: '🇩🇪 Wie deutsch bist du? Quiz',
+      meta: '🐊 Kreuze alles an, was auf dich zutrifft.',
+      buttons: {
+        calc: 'Ergebnis berechnen',
+        share: 'Nur Ergebnis teilen',
+        pdf: 'Als PDF exportieren'
+      },
+      progressLabel: 'Fortschritt:',
+      progressCheckedWord: 'ausgewählt',
+      resultScorePrefix: 'Dein Ergebnis',
+      shareLastLine: 'Mach den „Wie deutsch bist du?“ Test 🇩🇪',
+      pdfTitle: 'Wie deutsch bist du? – Ergebnis',
+      pdfCheckedTitle: 'Angeklickte Aussagen',
+      pdfNone: 'Es wurden keine Aussagen angekreuzt.',
+      darkModeOn: '🌙 Dunkelmodus',
+      darkModeOff: '☀️ Hellmodus'
+    }
+  };
+
+  const categoriesEN = [
+    {
+      max: 18,
+      title: '0–18: “Erasmus Tourist”',
+      desc: 'German culture is something you watch from a safe emotional distance.',
+      emoji: '🌍'
+    },
+    {
+      max: 35,
+      title: '19–35: “You Could Survive Here”',
+      desc: 'You’d make it through Anmeldung and Mülltrennung with minimal crying.',
+      emoji: '🧾'
+    },
+    {
+      max: 52,
+      title: '36–52: “Honorary German”',
+      desc: 'You understand bread, bureaucracy, and Deutsche Bahn pain. You belong.',
+      emoji: '🥨'
+    },
+    {
+      max: 68,
+      title: '53–68: “Bundesrepublik in Human Form”',
+      desc: 'You radiate Ordnung, Brot, Ruhezeit. People ask you for advice.',
+      emoji: '🦅'
+    },
+    {
+      max: 73,
+      title: '69–73: “Otto von Bismarck Level”',
+      desc: 'You have achieved ultimate Germanification. Bureaucracy runs in your veins.',
+      emoji: '👑'
+    }
+  ];
+
+  const categoriesDE = [
+    {
+      max: 18,
+      title: '0–18: „Erasmus-Tourist*in“',
+      desc: 'Deutsche Kultur beobachtest du lieber aus sicherer emotionaler Distanz.',
+      emoji: '🌍'
+    },
+    {
+      max: 35,
+      title: '19–35: „Du würdest hier überleben“',
+      desc: 'Anmeldung und Mülltrennung würdest du mit minimalen Tränen schaffen.',
+      emoji: '🧾'
+    },
+    {
+      max: 52,
+      title: '36–52: „Ehren-Deutsche*r“',
+      desc: 'Du verstehst Brot, Bürokratie und den Schmerz der Deutschen Bahn. Du gehörst dazu.',
+      emoji: '🥨'
+    },
+    {
+      max: 68,
+      title: '53–68: „Bundesrepublik in Menschengestalt“',
+      desc: 'Du strahlst Ordnung, Brot und Ruhezeiten aus. Menschen fragen dich um Rat.',
+      emoji: '🦅'
+    },
+    {
+      max: 73,
+      title: '69–73: „Otto-von-Bismarck-Level“',
+      desc: 'Du hast die ultimative Germanisierung erreicht. Bürokratie fließt dir durch die Adern.',
+      emoji: '👑'
+    }
+  ];
+
+  function updateProgress(forceFull = false) {
+    let checked = 0;
+    checkboxes.forEach(cb => { if (cb.checked) checked++; });
+
+    const percent = forceFull ? 100 : (checked / totalQuestions) * 100;
+    document.getElementById('progressFill').style.width = percent + "%";
+
+    const t = uiText[currentLang];
+    document.getElementById('progressText').textContent =
+      `${checked} / ${totalQuestions} ${t.progressCheckedWord}`;
+  }
+
+  function getCategory(score) {
+    const list = currentLang === 'en' ? categoriesEN : categoriesDE;
+    for (const c of list) {
+      if (score <= c.max) return c;
+    }
+    return list[list.length - 1];
+  }
+
+  function calculateResult(scroll = true) {
+    let score = 0;
+    checkboxes.forEach(cb => { if (cb.checked) score++; });
+    updateProgress(true);
+
+    const cat = getCategory(score);
+    const t = uiText[currentLang];
+
+    document.getElementById('emojiRating').textContent = cat.emoji;
+    document.getElementById('scoreText').textContent =
+      `${t.resultScorePrefix}: ${score} / ${totalQuestions}`;
+    document.getElementById('categoryTitle').textContent = cat.title;
+    document.getElementById('categoryDesc').textContent = cat.desc;
+
+    const box = document.getElementById('result');
+    box.style.display = "block";
+    if (scroll) box.scrollIntoView({ behavior: "smooth" });
+  }
+
+  async function shareResultOnly() {
+    calculateResult(false);
+
+    const score = document.getElementById('scoreText').textContent;
+    const title = document.getElementById('categoryTitle').textContent;
+    const desc = document.getElementById('categoryDesc').textContent;
+
+    const t = uiText[currentLang];
+
+    const shareText =
+      `${score}\n${title}\n${desc}\n\n${t.shareLastLine}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: t.pageTitle,
+          text: shareText
+        });
+      } catch (err) {
+        console.error("Share cancelled", err);
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        alert(currentLang === 'en'
+          ? "Copied to clipboard!"
+          : "In die Zwischenablage kopiert!");
+      } catch (err) {
+        alert("Sharing not supported.");
+      }
+    }
+  }
+
+  function toggleDarkMode() {
+    document.body.classList.toggle("dark");
+
+    const btn = document.getElementById("darkToggle");
+    const t = uiText[currentLang];
+
+    if (document.body.classList.contains("dark")) {
+      btn.textContent = t.darkModeOff; // Switch to "Light mode"
+    } else {
+      btn.textContent = t.darkModeOn;  // Switch to "Dark mode"
+    }
+  }
+
+  function toggleLanguage() {
+    // Swap language
+    currentLang = currentLang === "en" ? "de" : "en";
+
+    const t = uiText[currentLang];
+
+    document.title = t.pageTitle;
+
+    // Update main heading
+    document.getElementById("mainHeading").textContent = t.mainHeading;
+
+    // Update meta description
+    document.querySelector(".meta").textContent = t.meta;
+
+    // Update buttons
+    document.getElementById("calcBtn").textContent = t.buttons.calc;
+    document.getElementById("shareBtn").textContent = t.buttons.share;
+    document.getElementById("pdfBtn").textContent = t.buttons.pdf;
+
+    // Language toggle button text
+    document.getElementById("langToggle").textContent =
+      currentLang === "en" ? "DE 🇩🇪" : "EN 🇬🇧";
+
+    // Dark mode button text (depending on current mode)
+    const darkBtn = document.getElementById("darkToggle");
+    darkBtn.textContent =
+      document.body.classList.contains("dark") ? t.darkModeOff : t.darkModeOn;
+
+    // Update progress label
+    document.getElementById("progressLabel").textContent = t.progressLabel;
+
+    const titles = currentLang === "en" ? sectionTitlesEN : sectionTitlesDE;
+    const h2s = document.querySelectorAll("h2");
+
+    h2s.forEach((h2, i) => {
+      if (titles[i]) h2.textContent = titles[i];
+    });
+
+    const labels = document.querySelectorAll(".question label");
+
+    if (currentLang === "en") {
+      // Restore English
+      labels.forEach((label, i) => {
+        label.childNodes[1].textContent = " " + questionTextsEN[i];
+      });
+    } else {
+      // Switch to German
+      labels.forEach((label, i) => {
+        label.childNodes[1].textContent = " " + questionTextsDE[i];
+      });
+    }
+
+    updateProgress();
+  }
+
+
+  async function exportPDF() {
+    calculateResult(false);
+
+    const resultEl = document.getElementById("result");
+    const t = uiText[currentLang];
+
+    resultEl.style.display = "block";
+
+    await new Promise(r => setTimeout(r, 100));
+
+    const canvas = await html2canvas(resultEl, {
+      scale: 3,
+      backgroundColor: null
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jspdf.jsPDF({
+      orientation: "portrait",
+      unit: "pt",
+      format: "a4"
+    });
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const imgWidth = pageWidth - 80; // margins
+    const imgHeight = canvas.height * (imgWidth / canvas.width);
+
+    // Title
+    pdf.setFontSize(18);
+    pdf.text(t.pdfTitle, 40, 40);
+
+    // Add image of result
+    pdf.addImage(imgData, "PNG", 40, 70, imgWidth, imgHeight);
+
+    // Save
+    pdf.save("how-german-are-you.pdf");
+  }
+
+</script>
+</body>
+</html>
